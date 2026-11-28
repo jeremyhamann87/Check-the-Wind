@@ -3088,8 +3088,10 @@
   /* Phones, loading: until a place's weather picture is chosen, the page is a plain blue sky, and the Weather screen is a skeleton of its layout */
   @media (max-width:31.1875em){
     html.rd-art{ --rd-art:linear-gradient(to bottom, #1A44B0 0%, #2F6FD0 55%, #8DBCEB 100%); --rd-wash:#7FA0C8; --rd-top:#1A44B0 }
+    /* phones wider than 375px draw the picture larger, which would push the hills and windmill down onto the date: the picture is lifted by that much (rdColorAt uses the same sum) */
+    html.rd-art{ --rd-lift:max(0px, calc((100vw - 375px) * .853 - var(--rd-banner, 0px) * .8)) }
     .rd-skel{ display:flex; flex-direction:column; gap:14px }
-    .rd-sk-top{ position:relative; height:267px }
+    .rd-sk-top{ position:relative; height:279px }
     .rd-sk-temp{ position:absolute; left:0; top:30px; width:150px; height:104px; border-radius:14px; background:rgba(255,255,255,.28); animation:rdSkTemp 1.4s ease-in-out infinite }
     @keyframes rdSkTemp{ 0%, 100%{ opacity:.55 } 50%{ opacity:1 } }
     .rd-sk-hrs{ display:flex; gap:8px; margin:0 -16px; padding:0 16px; overflow:hidden }
@@ -3106,18 +3108,24 @@
   /* the spinning windmill wheel, drawn over the picture (same box, same scaling, same fade) */
   #rdArtFx{ display:none }
   @keyframes rdSpin{ to{ transform:rotate(360deg) } }
+  @keyframes rdTwinkle{ 0%, 100%{ opacity:1 } 50%{ opacity:.15 } }
   @media (max-width:31.1875em){
-    html.rd-art #rdArtFx{ display:block; position:fixed; left:0; right:0; top:0; height:calc(400px + var(--rd-banner, 0px)); z-index:1; pointer-events:none; overflow:hidden;
+    html.rd-art #rdArtFx{ display:block; position:fixed; left:0; right:0; top:calc(-1 * var(--rd-lift)); height:calc(400px + var(--rd-banner, 0px) + var(--rd-lift)); z-index:1; pointer-events:none; overflow:hidden;
       -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%); mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%) }
-    #rdArtFx svg{ display:block; width:100%; height:100% }
+    #rdArtFx svg{ position:absolute; left:0; top:0; display:block; width:100%; height:100% }
+    .rd-stars--1{ animation:rdTwinkle 5.5s ease-in-out -1s infinite }
+    .rd-stars--2{ animation:rdTwinkle 7.5s ease-in-out -4.2s infinite }
+    .rd-stars--3{ animation:rdTwinkle 6.4s ease-in-out -2.6s infinite }
+    .rd-stars--4{ animation:rdTwinkle 9s ease-in-out -6s infinite }
+    .rd-stars--5{ animation:rdTwinkle 8.2s ease-in-out -7.1s infinite }
     .rd-wm-wheel{ transform-box:fill-box; transform-origin:center; animation:rdSpin var(--rd-spin, 10s) linear infinite }
   }
-  @media (prefers-reduced-motion: reduce){ .rd-wm-wheel{ animation:none } }
+  @media (prefers-reduced-motion: reduce){ .rd-wm-wheel, .rd-stars{ animation:none } }
   /* ===== Phone Weather view: the illustrated top. One of 36 pictures (weather-art/<sky>-<dawn|day|dusk|night>.svg, chosen by rdApplyArt) fills the header and the
      first 400px of the page, fades out under the hourly cards, and carries the temperature in big light type. html.rd-art is only set on phones with a picture chosen. ===== */
   @media (max-width:31.1875em){
     html.rd-art .db-layout{ position:relative }
-    html.rd-art .db-layout::before{ content:""; position:fixed; left:0; right:0; top:0; height:calc(400px + var(--rd-banner, 0px));   /* fixed: the picture stays still and the page scrolls over it */
+    html.rd-art .db-layout::before{ content:""; position:fixed; left:0; right:0; top:calc(-1 * var(--rd-lift)); height:calc(400px + var(--rd-banner, 0px) + var(--rd-lift));   /* fixed: the picture stays still and the page scrolls over it */
       z-index:1; pointer-events:none;
       background:var(--rd-art) center top / 100% 100% no-repeat, var(--rd-top);   /* the dark blue shows until the picture loads, so the white text always has a ground */
       -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%); mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%) }
@@ -3128,11 +3136,11 @@
       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  22 0 0 0 -14.2'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -22 0 0 0 8.4'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23d)' opacity='.16'/%3E%3Crect width='240' height='240' filter='url(%23l)' opacity='.22'/%3E%3C/svg%3E") 0 0 / 240px 240px repeat, linear-gradient(to bottom, color-mix(in srgb, var(--rd-wash) 26%, var(--rd-bg)) 0, color-mix(in srgb, var(--rd-wash) 26%, var(--rd-bg)) 380px, color-mix(in srgb, var(--rd-wash) 8%, var(--rd-bg)) 100%) }   /* fixed too: the tint thins out down the screen */
     html.rd-art .wind-field canvas, html.rd-art header.top canvas.hdr-wind{ display:none !important }   /* no wind animation on the three pages */
     html.rd-art .db-layout > header.top{ background:linear-gradient(to bottom, var(--rd-top), color-mix(in srgb, var(--rd-top) 0%, transparent)) left top / 100% 28px no-repeat,
-      var(--rd-art) center top / 100% calc(400px + var(--rd-banner, 0px)) no-repeat, var(--rd-top) !important; transition:none }   /* the header starts in the picture's top color and blends into it: Safari tints the phone's status bar with this background color */
+      var(--rd-art) center calc(-1 * var(--rd-lift)) / 100% calc(400px + var(--rd-banner, 0px) + var(--rd-lift)) no-repeat, var(--rd-top) !important; transition:none }   /* the header starts in the picture's top color and blends into it: Safari tints the phone's status bar with this background color */
       /* --rd-banner: the height a weather warning banner adds above the page, so the picture stretches down with the content instead of the temperature landing on the scene */
     /* under the header the picture carries on and fades out, so the page scrolls under the header with no hard line (--rd-hdr is the header's height) */
-    html.rd-art .db-layout > header.top::after{ content:""; position:absolute; left:0; right:0; top:100%; height:20px; pointer-events:none;
-      background:var(--rd-art) 0 calc(-1 * var(--rd-hdr, 62px)) / 100% calc(400px + var(--rd-banner, 0px)) no-repeat;
+    html.rd-art .db-layout > header.top::after{ content:""; position:absolute; left:0; right:0; top:calc(100% - 1px); height:21px; pointer-events:none;   /* 1px overlap so no seam shows at the header's edge */
+      background:var(--rd-art) 0 calc(1px - var(--rd-hdr, 62px) - var(--rd-lift)) / 100% calc(400px + var(--rd-banner, 0px) + var(--rd-lift)) no-repeat;
       -webkit-mask-image:linear-gradient(to bottom, #000, transparent); mask-image:linear-gradient(to bottom, #000, transparent) }   /* a smooth 20px fade under the header (it was 40px): no hard line */
     html.rd-art .db-layout > header.top :is(.brand, .brand *, .m-actions .m-search-btn, .m-actions .m-search-btn *){ color:#fff !important }
     html.rd-art .db-layout > header.top .status{ color:rgba(255,255,255,.9) !important }   /* the loading message under the header */
@@ -3142,7 +3150,7 @@
     html.rd-art[data-view="health"] body #healthCard .hw-intro .rd-hero, html.rd-art[data-view="health"] body #healthCard .hw-intro .hw-ok-b{ display:none !important }
     html.rd-art[data-view="health"] body #healthCard{ margin-top:8px }   /* 12px lower than the other tabs, so the label and icons start below the header's fade */
     html.rd-art[data-view="health"] body #healthCard .hw-intro > .sec-eyebrow{ position:absolute !important; width:1px; height:1px; margin:0 !important; padding:0 !important; overflow:hidden; clip-path:inset(50%); white-space:nowrap }   /* the Potential health impacts label is not shown (screen readers still get it) */
-    html.rd-art[data-view="health"] body #healthCard .hw-top{ display:block; box-sizing:border-box; height:242px; padding-top:0 }   /* the icons start where the label used to (86px from the top, just under the header's fade); the fixed height keeps the list where it was */
+    html.rd-art[data-view="health"] body #healthCard .hw-top{ display:block; box-sizing:border-box; height:254px; padding-top:0 }   /* the icons start where the label used to (86px from the top, just under the header's fade); the fixed height keeps the list where it was */
     html.rd-art[data-view="health"] body #healthCard .hw-ic-row{ list-style:none; margin:0 -16px; padding:0 16px; display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:16px; scrollbar-width:none }
     html.rd-art[data-view="health"] body #healthCard .hw-ic-row::-webkit-scrollbar{ display:none }
     html.rd-art[data-view="health"] body #healthCard .hw-ic-row li{ flex:0 0 84px; scroll-snap-align:start }
@@ -3161,10 +3169,15 @@
     .act-top{ display:none }
     html.rd-art[data-view="activity"] body #actHero .vd-prose .rd-hero, html.rd-art[data-view="activity"] body #actHero .vd-prose .vd-detail{ display:none !important }
     html.rd-art[data-view="activity"] body #actHero .sec-eyebrow{ position:absolute !important; width:1px; height:1px; margin:0 !important; padding:0 !important; overflow:hidden; clip-path:inset(50%); white-space:nowrap }   /* the Activity label is not shown (screen readers still get it) */
-    html.rd-art[data-view="activity"] body #actHero .act-top{ display:block; box-sizing:border-box; height:240px; margin-top:12px }
+    html.rd-art[data-view="activity"] body #actHero .act-top{ display:block; box-sizing:border-box; height:252px; margin-top:12px }
     html.rd-art[data-view="activity"] body #actHero .act-big{ margin:0 0 0 -4px; font-size:100px !important; font-weight:300; letter-spacing:-.045em; line-height:1; color:#fff }
     html.rd-art[data-view="activity"] body #actHero .act-s{ margin:0; font-size:14px; font-weight:100; line-height:1.4; letter-spacing:.02em; color:#fff }
     html.rd-art[data-view="activity"] body #actHero .act-big + .act-s{ margin-top:6px }
+    /* the section headers sit straight on the background, so each one takes white or near-black text, whichever contrasts more with what is behind it right now (rdTones) */
+    html.rd-art body [data-tone="light"]:not(#z1):not(#z2){ color:#fff !important }
+    html.rd-art body [data-tone="dark"]:not(#z1):not(#z2){ color:#0B0A1E !important }
+    html.rd-art body #bestList .btc[data-ahead="light"]:not(.btc--row):has(+ .btc)::after{ color:#fff }
+    html.rd-art body #bestList .btc[data-ahead="dark"]:not(.btc--row):has(+ .btc)::after{ color:#0B0A1E }
     /* every white module on the three pages is 90% opaque (the hourly cards, the lists, the Health and Activity cards ...) */
     html.rd-art{ --rd-card:rgba(255,255,255,.9) }
     html.rd-art[data-view="health"] body #healthCard .hw-cond-body{ background:color-mix(in srgb, var(--rd-panel) 90%, transparent) }   /* the inner panel of an opened condition row */
@@ -3174,15 +3187,18 @@
     html.rd-art[data-view="health"] body .hw-intro > .sec-eyebrow:first-child, html.rd-art[data-view="activity"] body #actHero .sec-eyebrow:first-child{ color:#fff !important; position:relative; z-index:1 }
     html.rd-art[data-view="weather"] body #rdWx > .rd-label:first-child{ position:absolute !important; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }   /* the Current conditions label is not shown (screen readers still get it) */
     html.rd-art[data-view="weather"] body #rdWx .rd-hero{ background:transparent !important; box-shadow:none !important; padding:0 !important; gap:0 !important; position:relative; z-index:1 }
-    html.rd-art[data-view="weather"] body #rdWx .rd-now{ display:block !important; position:relative; min-height:236px !important; padding:31px 0 0 !important; box-sizing:content-box }   /* the 31px of top padding stands in for the hidden Current conditions label, so the temperature and the hourly cards stay where they were */
+    html.rd-art[data-view="weather"] body #rdWx .rd-now{ display:block !important; position:relative; min-height:208px !important; padding:31px 0 0 !important; box-sizing:content-box }   /* the 31px of top padding stands in for the hidden Current conditions label, so the temperature and the hourly cards stay where they were */
     html.rd-art[data-view="weather"] body #rdWx .rd-now > .rd-temp{ position:absolute; left:-4px; top:1px; align-items:flex-start; color:#fff !important }
     html.rd-art[data-view="weather"] body #rdWx .rd-now > .rd-temp span{ font-size:128px !important; font-weight:300 !important; letter-spacing:-.045em; line-height:1; color:#fff !important }
     html.rd-art[data-view="weather"] body #rdWx .rd-now > .rd-temp .rd-deg{ font-style:normal; font-size:.66em !important; font-weight:300 !important; line-height:1; vertical-align:top; position:relative; top:.02em; margin-left:.03em }   /* the degree sign: a small ring at the top, not a full-size glyph */
     html.rd-art[data-view="weather"] body #rdWx .rd-now > .rd-sky{ position:absolute; left:2px; top:123px; font-size:14px; font-weight:100; line-height:1.2; letter-spacing:.02em; color:#fff }   /* the sky in one to three words, thin 14px, under the temperature */
     html.rd-art[data-view="weather"] body #rdWx .rd-now > .rd-temp small{ font-size:26px !important; font-weight:400 !important; margin:18px 0 0 6px !important; color:#fff !important }
     /* the sky, feels like and wind stay for screen readers; the picture shows the sky. The written forecast and the Hourly heading are not shown here. */
-    html.rd-art[data-view="weather"] body #rdWx .rd-now .rd-nowtxt, html.rd-art[data-view="weather"] body #rdWx .rd-labrow{ position:absolute !important; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    html.rd-art[data-view="weather"] body #rdWx .rd-now .rd-nowtxt, html.rd-art[data-view="weather"] body #rdWx .rd-labrow > .rd-label{ position:absolute !important; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
     html.rd-art[data-view="weather"] body #rdWx .rd-news{ display:none !important }
+    /* the day and date over the hourly cards, at the left, as plain text on the picture; it follows the day of the first card in view */
+    html.rd-art[data-view="weather"] body #rdWx .rd-labrow{ justify-content:flex-start; position:relative; z-index:1 }
+    html.rd-art[data-view="weather"] body #rdWx .rd-labrow .rd-date{ padding:8px 4px 0 !important; margin-bottom:-1px; background:none; text-transform:none !important; letter-spacing:normal !important; font-size:14px !important; line-height:18px }
     html.rd-art[data-view="weather"] body #rdWx .rd-hr.is-now{ background:var(--rd-card); color:var(--rd-ink) }   /* the current hour is a plain card like the others */
     html.rd-art[data-view="weather"] body #rdWx .rd-hr.is-now .rd-hr-p{ color:var(--rd-sub) }
   }
@@ -5452,7 +5468,7 @@
   // the windmill in each picture turns: the picture has the tower and head, and the wheel is drawn here, on top, so it can spin without redrawing the picture.
   // Where each wheel is and its colors come from the picture generator (mockups/art/scenes.py rewrites this line).
   /*RD_WM_START*/var RD_WM = {"clear-dawn":[56.1,564.4,"#14122E","#8F96D8"],"clear-day":[56.1,569.7,"#14122E","#8F96D8"],"clear-dusk":[46.1,556.4,"#14122E","#8F96D8"],"clear-night":[56.1,539.7,"#14122E","#8F96D8"],"partly-dawn":[56.1,564.4,"#14122E","#8F96D8"],"partly-day":[56.1,569.7,"#14122E","#8F96D8"],"partly-dusk":[46.1,556.4,"#14122E","#8F96D8"],"partly-night":[56.1,539.7,"#14122E","#8F96D8"],"cloudy-dawn":[56.1,564.4,"#14122E","#8F96D8"],"cloudy-day":[56.1,569.7,"#14122E","#8F96D8"],"cloudy-dusk":[46.1,556.4,"#14122E","#8F96D8"],"cloudy-night":[56.1,539.7,"#14122E","#8F96D8"],"rain-dawn":[56.1,564.4,"#14122E","#8F96D8"],"rain-day":[56.1,569.7,"#14122E","#8F96D8"],"rain-dusk":[46.1,556.4,"#FFFDF2","#CFC6B0"],"rain-night":[56.1,539.7,"#FFFDF2","#CFC6B0"],"storm-dawn":[56.1,564.4,"#FFFDF2","#CFC6B0"],"storm-day":[56.1,569.7,"#FFFDF2","#CFC6B0"],"storm-dusk":[46.1,556.4,"#FFFDF2","#CFC6B0"],"storm-night":[56.1,539.7,"#FFFDF2","#CFC6B0"],"snow-dawn":[56.1,564.4,"#14122E","#8F96D8"],"snow-day":[56.1,569.7,"#14122E","#8F96D8"],"snow-dusk":[46.1,556.4,"#14122E","#8F96D8"],"snow-night":[56.1,539.7,"#14122E","#8F96D8"],"fog-dawn":[56.1,564.4,"#14122E","#8F96D8"],"fog-day":[56.1,569.7,"#14122E","#8F96D8"],"fog-dusk":[46.1,556.4,"#14122E","#8F96D8"],"fog-night":[56.1,539.7,"#14122E","#8F96D8"],"wind-dawn":[56.1,564.4,"#14122E","#8F96D8"],"wind-day":[56.1,569.7,"#14122E","#8F96D8"],"wind-dusk":[46.1,556.4,"#14122E","#8F96D8"],"wind-night":[56.1,539.7,"#14122E","#8F96D8"],"hot-dawn":[56.1,564.4,"#14122E","#8F96D8"],"hot-day":[56.1,569.7,"#14122E","#8F96D8"],"hot-dusk":[46.1,556.4,"#14122E","#8F96D8"],"hot-night":[56.1,539.7,"#14122E","#8F96D8"]};/*RD_WM_END*/
-  var RD_ART_V = '6';   // bump when the pictures change, so phones fetch the new files
+  var RD_ART_V = '9';   // bump when the pictures change, so phones fetch the new files
   function rdWheelSvg(name){
     var w = RD_WM[name];
     if(!w) return '';
@@ -5469,6 +5485,129 @@
     return '<defs><pattern id="rdWmPat" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="' + col + '"/><g fill="' + hi + '">' + dots + '</g></pattern></defs>' +
       '<g class="rd-wm-wheel"><path d="' + d + '" fill="url(#rdWmPat)"/></g>';
   }
+  // the night sky is drawn on top of the picture too: twinkling stars, and the moon in the shape it has in the real sky tonight.
+  // Where the moon goes and which clouds hide things come from the picture generator (mockups/art/scenes.py rewrites this line).
+  /*RD_NIGHT_START*/var RD_NIGHT = {"clear-night":{"m":[570,480,66,0],"s":1,"c":[[235,560,0.8]]},"partly-night":{"m":[570,480,62,0],"s":1,"c":[[235,560,0.8],[530,556,1.2]]},"cloudy-night":{"m":0,"s":0,"c":[[560,500,1.15],[240,548,1.2],[430,612,1.0],[700,640,0.6]]},"rain-night":{"m":0,"s":0,"c":[[255,535,1.15],[520,492,1.5],[690,598,0.75]]},"storm-night":{"m":0,"s":0,"c":[[500,498,1.7],[235,540,1.05]]},"snow-night":{"m":0,"s":0,"c":[[545,515,1.15],[235,565,1.05],[450,625,0.9]]},"fog-night":{"m":[570,480,66,1],"s":0,"c":[]},"wind-night":{"m":[570,480,66,0],"s":1,"c":[[640,450,0.6]]},"hot-night":{"m":[570,485,66,0],"s":1,"c":[]}};/*RD_NIGHT_END*/
+  // the moon tonight: k = how much of its face is lit (0 new ... 1 full), waxing = growing. From the sun's and moon's positions (good to about a degree).
+  function rdMoonPhase(ms){
+    var d = ms / 86400000 + 2440587.5 - 2451545, R = Math.PI / 180;
+    var g = (357.529 + .98560028 * d) * R, ls = 280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g);
+    var M = (134.963 + 13.064993 * d) * R, D = (297.850 + 12.190749 * d) * R, F = (93.272 + 13.229350 * d) * R;
+    var lm = 218.316 + 13.176396 * d + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + .658 * Math.sin(2 * D) + .214 * Math.sin(2 * M) - .186 * Math.sin(g) - .114 * Math.sin(2 * F);
+    var el = ((lm - ls) % 360 + 360) % 360;
+    return {k: (1 - Math.cos(el * R)) / 2, waxing: el < 180};
+  }
+  function rdNightSvg(name, south){
+    var n = RD_NIGHT[name];
+    if(!n) return '';
+    var head = '<svg viewBox="0 0 750 800" preserveAspectRatio="xMinYMin slice" focusable="false"', i, seed = 11, out = '', clouds = '';
+    for(i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) % 2147483647;
+    function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    n.c.forEach(function(c){
+      var x = c[0], y = c[1], k = c[2];
+      [[-78, 4, 34], [-26, -20, 48], [38, -6, 40], [84, 8, 28]].forEach(function(q){ clouds += '<circle cx="' + (x + q[0] * k) + '" cy="' + (y + q[1] * k) + '" r="' + q[2] * k + '"/>'; });
+      clouds += '<rect x="' + (x - 112 * k) + '" y="' + (y + 6 * k) + '" width="' + 224 * k + '" height="' + 34 * k + '" rx="' + 17 * k + '"/>';
+    });
+    // clouds and the windmill stand in front of the sky
+    var defs = '<mask id="rdSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="750" height="800"><rect width="750" height="800" fill="#fff"/><g fill="#000">' + clouds + '<rect x="0" y="455" width="150" height="345"/></g></mask>';
+    var m = n.m;
+    if(m){
+      var cx = m[0], cy = m[1], r = m[2], ph = rdMoonPhase(Date.now()), k = ph.k < .03 ? 0 : ph.k;
+      // the lit part: the bright limb (a half circle) closed by the terminator (half an ellipse); lit on the right while waxing, mirrored when waning or south of the equator
+      var lit = 'M' + cx + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy + r) + 'A' + (r * Math.abs(1 - 2 * k)).toFixed(2) + ' ' + r + ' 0 0 ' + (k > .5 ? 1 : 0) + ' ' + cx + ' ' + (cy - r) + 'Z';
+      var flip = (!ph.waxing) !== !!south ? ' transform="translate(' + 2 * cx + ' 0) scale(-1 1)"' : '';
+      defs +=
+        (k ? '<clipPath id="rdMoonClip"><path d="' + lit + '"' + flip + '/></clipPath>' : '');
+      out += head + ' class="rd-moon" data-lit="' + Math.round(ph.k * 100) + (ph.waxing ? ' waxing' : ' waning') + '"><g mask="url(#rdSkyMask)"' + (m[3] ? ' opacity=".5"' : '') + '>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#C7AEEA" opacity=".28"/>' +   // the faint earthshine on the dark side
+        // the face itself is the picture set's moon (weather-art/moon-fill.svg), cut to the lit shape; the face is never mirrored, only the shape
+        (k ? '<image href="weather-art/moon-fill.svg?v=' + RD_ART_V + '" x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" clip-path="url(#rdMoonClip)"/>' : '') +
+        '</g></svg>';
+    }
+    if(n.s){
+      // stars across the sky, kept off the place name, the search button, the temperature and its word, and the moon; one layer holds still, five twinkle slowly out of step
+      var layers = ['', '', '', '', '', ''], made = 0, tries = 0;
+      var keep = [[20, 30, 270, 100], [630, 30, 730, 100], [10, 150, 420, 400], [20, 385, 230, 430]];
+      while(made < 120 && tries++ < 2000){
+        var x = 12 + rnd() * 726, y = 14 + rnd() * 486, big = made % 7 === 0, col = made % 4 === 1 ? '#FFE98A' : '#FFFFFF';
+        if(keep.some(function(b){ return x > b[0] && x < b[2] && y > b[1] && y < b[3]; })) continue;
+        if(m && Math.pow(x - m[0], 2) + Math.pow(y - m[1], 2) < Math.pow(m[2] + 34, 2)) continue;
+        var star, a = big ? 6 + rnd() * 6 : 1.2 + rnd() * 1.7, q = (a * .12).toFixed(2);
+        if(big) star = '<path transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" d="M0 ' + -a + 'Q' + q + ' ' + -q + ' ' + a + ' 0Q' + q + ' ' + q + ' 0 ' + a + 'Q' + -q + ' ' + q + ' ' + -a + ' 0Q' + -q + ' ' + -q + ' 0 ' + -a + 'Z" fill="' + col + '"/>';
+        else star = '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + a.toFixed(2) + '" fill="' + col + '" opacity="' + (.65 + rnd() * .35).toFixed(2) + '"/>';
+        layers[made % 6] += star; made++;
+      }
+      layers.forEach(function(l, j){ out += head + ' class="rd-stars rd-stars--' + j + '"><g mask="url(#rdSkyMask)">' + l + '</g></svg>'; });
+    }
+    return out ? '<svg width="0" height="0" focusable="false"><defs>' + defs + '</defs></svg>' + out : '';
+  }
+  // header text tone. The background stays still while the page scrolls, so the picture's colors are sampled once, down its left side where the headers
+  // are (twenty bands), and each header is given white or near-black text according to what is behind it at that moment.
+  var rdBg = {name: null, bands: null}, rdToneRaf = 0;
+  function rdSampleBg(name){
+    if(rdBg.name === name) { rdTonesSoon(); return; }
+    rdBg = {name: name, bands: null};
+    var img = new Image();
+    img.onload = function(){
+      if(rdBg.name !== name) return;
+      try{
+        var c = document.createElement('canvas'); c.width = 75; c.height = 80;
+        var x = c.getContext('2d'); x.drawImage(img, 0, 0, 75, 80);
+        var d = x.getImageData(0, 0, 44, 80).data, bands = [], b, i, n = 44 * 4;
+        for(b = 0; b < 20; b++){
+          var sum = [0, 0, 0, 0];
+          for(i = b * n * 4; i < (b + 1) * n * 4; i += 4){ sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; sum[3] += d[i + 3]; }
+          if(sum[3] < 250 * n) return;   // the picture did not draw: keep the fallback
+          bands.push([sum[0] / n, sum[1] / n, sum[2] / n]);
+        }
+        rdBg.bands = bands; rdTonesSoon();
+      }catch(e){}
+    };
+    img.src = 'weather-art/' + name + '.svg?v=' + RD_ART_V;
+    rdTonesSoon();
+  }
+  function rdRgb(v){ v = String(v || '').trim(); if(v.charAt(0) !== '#') return null; return [1, 3, 5].map(function(i){ return parseInt(v.substr(i, 2), 16); }); }
+  function rdLum(c){ var a = c.map(function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+  // the color on screen at height y (css px from the top): the picture, fading out, over the page tint
+  function rdColorAt(y, st){
+    var pct = y <= 380 ? .26 : .26 - .18 * Math.min(1, (y - 380) / Math.max(1, st.vh - 380));
+    var page = [0, 1, 2].map(function(i){ return st.page[i] * (1 - pct) + st.wash[i] * pct; });
+    y += st.lift;
+    if(y < 0 || y >= st.artH) return page;
+    var f = y / st.artH, a = f <= .68 ? 1 : f <= .84 ? 1 - (f - .68) / .16 * .45 : .55 * (1 - (f - .84) / .16);
+    var scale = Math.max(st.w / 750, st.artH / 800), band = Math.max(0, Math.min(19, Math.floor(y / scale / 40)));
+    var art = rdBg.bands ? rdBg.bands[band] : (f < .6 ? [38, 60, 150] : st.wash);
+    return [0, 1, 2].map(function(i){ return art[i] * a + page[i] * (1 - a); });
+  }
+  function rdTones(){
+    var el = document.documentElement;
+    if(!el.classList.contains('rd-art')) return;
+    var cs = getComputedStyle(el), banner = parseFloat(cs.getPropertyValue('--rd-banner')) || 0;
+    var lift = Math.max(0, (el.clientWidth - 375) * .853 - banner * .8);
+    var st = {w: el.clientWidth, vh: window.innerHeight, lift: lift, artH: 400 + banner + lift, wash: rdRgb(cs.getPropertyValue('--rd-wash')) || [127, 160, 200], page: rdRgb(cs.getPropertyValue('--rd-bg')) || [242, 245, 250]};
+    var dark = rdLum([11, 10, 30]);
+    function tone(top, h){
+      var l = (rdLum(rdColorAt(top + h * .25, st)) + rdLum(rdColorAt(top + h * .75, st))) / 2;
+      return 1.05 / (l + .05) >= (l + .05) / (dark + .05) ? 'light' : 'dark';
+    }
+    [].forEach.call(document.querySelectorAll('#rdDate, #rdWx > .rd-label, #rdWx .rd-sec > .rd-label'), function(h){
+      var r = h.getBoundingClientRect();
+      if(r.width < 2) return;   // hidden headers keep what they had; ones below the screen are toned too, so none is ever left gray
+      var v = tone(r.top, r.height);
+      if(h.getAttribute('data-tone') !== v) h.setAttribute('data-tone', v);
+    });
+    [].forEach.call(document.querySelectorAll('#bestList .btc:not(.btc--row)'), function(card){   // "The week ahead" is drawn just under the first card
+      var r = card.getBoundingClientRect();
+      if(!r.height) return;
+      var v = tone(r.bottom + 14, 16);
+      if(card.getAttribute('data-ahead') !== v) card.setAttribute('data-ahead', v);
+    });
+  }
+  function rdTonesSoon(){ if(!rdToneRaf) rdToneRaf = requestAnimationFrame(function(){ rdToneRaf = 0; rdTones(); }); }
+  window.addEventListener('scroll', rdTonesSoon, {passive: true});
+  window.addEventListener('resize', rdTonesSoon);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rdTonesSoon);
+  (function(){ var c = document.querySelector('.db-content'); if(c && window.MutationObserver) new MutationObserver(rdTonesSoon).observe(c, {childList: true, subtree: true}); })();
   // seconds per turn from the wind, on the same curve as the logo windmill (12 s calm, 5 s at 12 mph, 1.2 s in a gale), a bit slower because this is a backdrop
   function rdSpinSeconds(mph){
     var C = [[0, 30], [7, 45], [12, 72], [20, 120], [30, 200], [40, 300]], deg = C[0][1], i, a, b;
@@ -5476,10 +5615,17 @@
     if(mph > 0){ deg = C[C.length - 1][1]; for(i = 1; i < C.length; i++){ if(mph <= C[i][0]){ a = C[i - 1]; b = C[i]; deg = a[1] + (b[1] - a[1]) * (mph - a[0]) / (b[0] - a[0]); break; } } }
     return Math.max(1.6, Math.min(16, 360 / deg * 1.5));
   }
-  // the one to three words under the temperature, from the picture chosen: Sunny, Clear, Partly cloudy, Cloudy, Rainy, Thunderstorms, Snowy, Foggy, Windy, Hot and dry
-  function rdSkyWord(scene){
+  // the words under the temperature: the sky (from the picture chosen) and a second word for how it feels, e.g. Clear & Crisp, Windy & Cool
+  function rdSkyWord(scene, feels, humidity){
     var p = String(scene || '').split('-'), sky = p[0];
-    return sky === 'clear' ? (p[1] === 'day' ? 'Sunny' : 'Clear') : ({partly: 'Partly cloudy', cloudy: 'Cloudy', rain: 'Rainy', storm: 'Thunderstorms', snow: 'Snowy', fog: 'Foggy', wind: 'Windy', hot: 'Hot and dry'})[sky] || '';
+    var first = sky === 'clear' ? (p[1] === 'day' ? 'Sunny' : 'Clear') : ({partly: 'Partly Cloudy', cloudy: 'Cloudy', rain: 'Rainy', storm: 'Thunderstorms', snow: 'Snowy', fog: 'Foggy', wind: 'Windy', hot: 'Hot'})[sky] || '';
+    if(!first) return '';
+    if(sky === 'hot') return 'Hot & Dry';
+    if(typeof feels !== 'number') return first;
+    var rh = typeof humidity === 'number' ? humidity : null, dryAir = rh !== null && rh < 40 && (sky === 'clear' || sky === 'partly' || sky === 'wind');
+    var second = feels <= 15 ? 'Frigid' : feels <= 32 ? 'Freezing' : feels <= 45 ? 'Cold' : feels <= 62 ? (dryAir ? 'Crisp' : 'Cool') : feels <= 70 ? 'Mild' :
+      feels <= 80 ? (rh !== null && rh >= 70 ? 'Humid' : 'Pleasant') : feels <= 90 ? (rh !== null && rh >= 60 ? 'Muggy' : 'Warm') : feels <= 99 ? 'Hot' : 'Scorching';
+    return first + ' & ' + second;
   }
   function rdApplyArt(name, mph){
     var el = document.documentElement;
@@ -5488,11 +5634,16 @@
     el.style.setProperty('--rd-spin', rdSpinSeconds(mph).toFixed(2) + 's');
     var fx = document.getElementById('rdArtFx'), layout = document.querySelector('.db-layout');
     if(!fx && layout){ fx = document.createElement('div'); fx.id = 'rdArtFx'; fx.setAttribute('aria-hidden', 'true'); layout.insertBefore(fx, layout.firstChild); }
-    if(fx && fx.getAttribute('data-name') !== name){ fx.setAttribute('data-name', name); fx.innerHTML = '<svg viewBox="0 0 750 800" preserveAspectRatio="xMinYMin slice" focusable="false">' + rdWheelSvg(name) + '</svg>'; }
+    var key = name + (RD_NIGHT[name] ? '|' + Math.floor(Date.now() / 43200000) : '');   // the night sky is redrawn twice a day, for the moon's shape
+    if(fx && fx.getAttribute('data-name') !== key){
+      fx.setAttribute('data-name', key);
+      fx.innerHTML = rdNightSvg(name, !!(lastLoad && lastLoad.lat < 0)) + '<svg viewBox="0 0 750 800" preserveAspectRatio="xMinYMin slice" focusable="false">' + rdWheelSvg(name) + '</svg>';
+    }
     el.style.setProperty('--rd-wash', RD_WASH[name] || '#4ba25c');
     el.style.setProperty('--rd-top', RD_TOP[name] || '#1A44B0');
     rdTheme(RD_TOP[name] || '#1A44B0');
     el.classList.add('rd-art');
+    rdSampleBg(name);
     rdSyncWind();
   }
   function rdRender(){
@@ -5551,7 +5702,7 @@
       '<div class="rd-card rd-hero">' +
         '<div class="rd-now">' +
           '<span class="rd-temp" aria-label="' + tempNum(cur.temperature) + ' degrees"><span>' + tempNum(cur.temperature) + '<em class="rd-deg">°</em></span><small>' + (useCelsius ? 'C' : 'F') + '</small></span>' +
-          '<span class="rd-sky" aria-hidden="true">' + vdEsc(rdSkyWord(scene)) + '</span>' +
+          '<span class="rd-sky" aria-hidden="true">' + vdEsc(rdSkyWord(scene, s.feelsAll ? s.feelsAll.f : cur.temperature, cur.relativeHumidity ? cur.relativeHumidity.value : null)) + '</span>' +
           '<div class="rd-nowtxt">' +
             '<span class="rd-sub">' + vdEsc(ampText(cur.shortForecast)) + '</span>' +
             '<span class="rd-sub">Feels like ' + fl + '</span>' +
@@ -5595,7 +5746,9 @@
   // "Thu, Oct 29" from a YYYY-MM-DD day (a calendar date, so no time zone shift)
   function rdDayLabel(ds){
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ds || '');
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : '';
+    if(!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (String(ds).slice(0, 10) === dateInPlace(Date.now()) ? 'Today' : d.toLocaleDateString('en-US', {weekday: 'long'})) + ', ' + d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
   }
   // the date in the corner follows the day of the first card in view as the hours scroll
   var rdScrollRaf = 0;
