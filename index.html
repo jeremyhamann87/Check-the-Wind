@@ -3087,7 +3087,7 @@
   }
   /* Phones, loading: until a place's weather picture is chosen, the page is a plain blue sky, and the Weather screen is a skeleton of its layout */
   @media (max-width:31.1875em){
-    html.rd-art{ --rd-art:linear-gradient(to bottom, #1A44B0 0%, #2F6FD0 55%, #8DBCEB 100%); --rd-wash:#7FA0C8 }
+    html.rd-art{ --rd-art:linear-gradient(to bottom, #1A44B0 0%, #2F6FD0 55%, #8DBCEB 100%); --rd-wash:#7FA0C8; --rd-top:#1A44B0 }
     .rd-skel{ display:flex; flex-direction:column; gap:14px }
     .rd-sk-top{ position:relative; height:267px }
     .rd-sk-temp{ position:absolute; left:0; top:30px; width:150px; height:104px; border-radius:14px; background:rgba(255,255,255,.28); animation:rdSkTemp 1.4s ease-in-out infinite }
@@ -3119,7 +3119,7 @@
     html.rd-art .db-layout{ position:relative }
     html.rd-art .db-layout::before{ content:""; position:fixed; left:0; right:0; top:0; height:calc(400px + var(--rd-banner, 0px));   /* fixed: the picture stays still and the page scrolls over it */
       z-index:1; pointer-events:none;
-      background:var(--rd-art) center top / 100% 100% no-repeat, #243A8A;   /* the dark blue shows until the picture loads, so the white text always has a ground */
+      background:var(--rd-art) center top / 100% 100% no-repeat, var(--rd-top);   /* the dark blue shows until the picture loads, so the white text always has a ground */
       -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%); mask-image:linear-gradient(to bottom, #000 0, #000 68%, rgba(0,0,0,.55) 84%, transparent 100%) }
     /* the header shows the same picture (its top slice) so the two read as one; it stays solid while the page scrolls under it */
     /* the picture's color carries on behind the whole page: a light tint of the hills (mixed into the page color, so it stays light in light mode and deep in dark mode)
@@ -3127,7 +3127,9 @@
     html.rd-art .db-layout::after{ content:""; position:fixed; left:0; right:0; top:0; bottom:0; z-index:0; pointer-events:none;
       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  22 0 0 0 -14.2'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -22 0 0 0 8.4'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23d)' opacity='.16'/%3E%3Crect width='240' height='240' filter='url(%23l)' opacity='.22'/%3E%3C/svg%3E") 0 0 / 240px 240px repeat, linear-gradient(to bottom, color-mix(in srgb, var(--rd-wash) 26%, var(--rd-bg)) 0, color-mix(in srgb, var(--rd-wash) 26%, var(--rd-bg)) 380px, color-mix(in srgb, var(--rd-wash) 8%, var(--rd-bg)) 100%) }   /* fixed too: the tint thins out down the screen */
     html.rd-art .wind-field canvas, html.rd-art header.top canvas.hdr-wind{ display:none !important }   /* no wind animation on the three pages */
-    html.rd-art .db-layout > header.top{ background:var(--rd-art) center top / 100% calc(400px + var(--rd-banner, 0px)) no-repeat, #243A8A !important }   /* --rd-banner: the height a weather warning banner adds above the page, so the picture stretches down with the content instead of the temperature landing on the scene */
+    html.rd-art .db-layout > header.top{ background:linear-gradient(to bottom, var(--rd-top), color-mix(in srgb, var(--rd-top) 0%, transparent)) left top / 100% 28px no-repeat,
+      var(--rd-art) center top / 100% calc(400px + var(--rd-banner, 0px)) no-repeat, var(--rd-top) !important; transition:none }   /* the header starts in the picture's top color and blends into it: Safari tints the phone's status bar with this background color */
+      /* --rd-banner: the height a weather warning banner adds above the page, so the picture stretches down with the content instead of the temperature landing on the scene */
     /* under the header the picture carries on and fades out, so the page scrolls under the header with no hard line (--rd-hdr is the header's height) */
     html.rd-art .db-layout > header.top::after{ content:""; position:absolute; left:0; right:0; top:100%; height:20px; pointer-events:none;
       background:var(--rd-art) 0 calc(-1 * var(--rd-hdr, 62px)) / 100% calc(400px + var(--rd-banner, 0px)) no-repeat;
@@ -5397,7 +5399,8 @@
     if(!rdWx || !rdPhoneMq.matches) return;
     var el = document.documentElement, i, cards = '', rows = '', fx = document.getElementById('rdArtFx');
     el.classList.add('rd-art');
-    el.style.removeProperty('--rd-art'); el.style.removeProperty('--rd-wash');   // back to the plain blue sky until the picture is chosen
+    el.style.removeProperty('--rd-art'); el.style.removeProperty('--rd-wash'); el.style.removeProperty('--rd-top');   // back to the plain blue sky until the picture is chosen
+    rdTheme('#1A44B0');
     if(fx){ fx.removeAttribute('data-name'); fx.innerHTML = ''; }
     for(i = 0; i < 4; i++) cards += '<div class="rd-sk-card"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>';
     for(i = 0; i < 6; i++) rows += '<div class="rd-sk-row"><span class="skel" style="width:' + (60 + (i * 17) % 40) + 'px"></span><span class="skel" style="width:' + (80 + (i * 29) % 60) + 'px"></span></div>';
@@ -5422,6 +5425,14 @@
     'storm-dawn':'#667a69','storm-day':'#58835b','storm-dusk':'#6d7160','storm-night':'#6e6b8e','snow-dawn':'#d7cbd7','snow-day':'#cbd4de','snow-dusk':'#d9c5c3','snow-night':'#6f7fb3',
     'fog-dawn':'#bac1b8','fog-day':'#aec7b5','fog-dusk':'#bbb6ab','fog-night':'#b3b1ce','wind-dawn':'#74987b','wind-day':'#78af4a','wind-dusk':'#6d7862','wind-night':'#696ab8',
     'hot-dawn':'#bc7d5a','hot-day':'#c28141','hot-dusk':'#b05e3a','hot-night':'#7c5377'};
+  // the average color of each picture's very top edge: the browser's own top bar (the phone's status bar) takes this color, and the header starts from it, so they join
+  var RD_TOP = {'clear-dawn':'#282074','clear-day':'#2541a8','clear-dusk':'#221d6b','clear-night':'#151c4f','partly-dawn':'#282074','partly-day':'#2541a8','partly-dusk':'#221d6b','partly-night':'#151c4f',
+    'cloudy-dawn':'#36327a','cloudy-day':'#314ea7','cloudy-dusk':'#2f2e72','cloudy-night':'#272a5b','rain-dawn':'#2a2b6d','rain-day':'#283e8b','rain-dusk':'#272868','rain-night':'#202858',
+    'storm-dawn':'#201b5c','storm-day':'#1f2b75','storm-dusk':'#1d1a57','storm-night':'#17194a','snow-dawn':'#2b2775','snow-day':'#2747a8','snow-dusk':'#24236b','snow-night':'#1c1d51',
+    'fog-dawn':'#2f2a6b','fog-day':'#323b6e','fog-dusk':'#2e2568','fog-night':'#171944','wind-dawn':'#282074','wind-day':'#18568b','wind-dusk':'#221d6b','wind-night':'#151c4f',
+    'hot-dawn':'#301d6a','hot-day':'#4c1c75','hot-dusk':'#331765','hot-night':'#1c1c4f'};
+  var rdThemeMeta = document.querySelector('meta[name="theme-color"]'), rdThemeDefault = rdThemeMeta ? rdThemeMeta.getAttribute('content') : '';
+  function rdTheme(color){ if(rdThemeMeta) rdThemeMeta.setAttribute('content', color || rdThemeDefault); }
   // the animated wind lines (the page's and the header's) are off on phones while the weather picture shows (all three pages); tablets and desktops keep them
   function rdWindOff(){ return document.documentElement.classList.contains('rd-art'); }
   function rdSyncWind(){ if(typeof windField !== 'undefined' && windField && windField.setPaused) windField.setPaused(rdWindOff() || (typeof animEffectivePaused === 'function' && animEffectivePaused())); }
@@ -5472,13 +5483,15 @@
   }
   function rdApplyArt(name, mph){
     var el = document.documentElement;
-    if(!name || !rdPhoneMq.matches){ el.classList.remove('rd-art'); rdSyncWind(); return; }
+    if(!name || !rdPhoneMq.matches){ el.classList.remove('rd-art'); rdTheme(); rdSyncWind(); return; }
     el.style.setProperty('--rd-art', 'url("weather-art/' + name + '.svg?v=' + RD_ART_V + '")');
     el.style.setProperty('--rd-spin', rdSpinSeconds(mph).toFixed(2) + 's');
     var fx = document.getElementById('rdArtFx'), layout = document.querySelector('.db-layout');
     if(!fx && layout){ fx = document.createElement('div'); fx.id = 'rdArtFx'; fx.setAttribute('aria-hidden', 'true'); layout.insertBefore(fx, layout.firstChild); }
     if(fx && fx.getAttribute('data-name') !== name){ fx.setAttribute('data-name', name); fx.innerHTML = '<svg viewBox="0 0 750 800" preserveAspectRatio="xMinYMin slice" focusable="false">' + rdWheelSvg(name) + '</svg>'; }
     el.style.setProperty('--rd-wash', RD_WASH[name] || '#4ba25c');
+    el.style.setProperty('--rd-top', RD_TOP[name] || '#1A44B0');
+    rdTheme(RD_TOP[name] || '#1A44B0');
     el.classList.add('rd-art');
     rdSyncWind();
   }
